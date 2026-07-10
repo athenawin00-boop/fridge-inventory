@@ -1,0 +1,25 @@
+# Don't commit real data — each app ships with an empty data.json sample only.
+# Using an app locally fills data.json with personal data, so excluding it is recommended.
+# (If you want to keep the empty sample in the repo, comment out the line below and manage it manually.)
+*/data.local.json
+
+# Logs
+*.log
+server*.log
+
+# Backups / temp files
+*.bak
+*.bak_*
+*_backup.html
+*_v[0-9]_backup.html
+
+# OS / editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc

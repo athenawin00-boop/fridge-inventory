@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Fridge">
+<link rel="apple-touch-icon" href="fridge_icon.png">
+<link rel="icon" type="image/png" href="fridge_icon.png">
+<title>Fridge — Fridge Inventory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #dbe0e7;        /* brushed silver */
+    --paper-hi: #f2f5f9;
+    --card: #fbfcfe;
+    --ink: #1d2026;          /* gunmetal ink */
+    --ink-60: #626975;
+    --ink-30: #b4bcc8;
+    --cherry: #cf3a26;       /* cherry red */
+    --cherry-deep: #a72b1b;
+    --cobalt: #24509e;       /* cobalt blue */
+    --mustard: #dd9a1e;      /* mustard */
+    --pistachio: #55863c;    /* pistachio green */
+    --line: #c6ccd6;
+    --metal-card: linear-gradient(150deg, #ffffff 0%, #eef1f6 40%, #fafbfd 55%, #e2e7ee 100%);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    /* brushed chrome: vertical brush grain + silver gradient */
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.4) 0 1px, rgba(0,0,0,0) 1px 3px),
+      linear-gradient(90deg, #c3c9d3 0%, #f0f3f8 20%, #d8dde5 50%, #f0f3f8 80%, #c3c9d3 100%);
+    background-attachment: fixed;
+    color: var(--ink);
+    font-family: "Gowun Dodum", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    min-height: 100vh;
+    padding-bottom: 130px;
+  }
+  /* metal grain */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  /* sparkle layer */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background:
+      radial-gradient(circle 1.5px at 12% 18%, #fff 40%, transparent 70%),
+      radial-gradient(circle 2px at 84% 9%, #fff 40%, transparent 70%),
+      radial-gradient(circle 1.5px at 68% 30%, #fff 40%, transparent 70%),
+      radial-gradient(circle 2px at 24% 52%, #fff 40%, transparent 70%),
+      radial-gradient(circle 1.5px at 92% 46%, #fff 40%, transparent 70%),
+      radial-gradient(circle 2px at 8% 78%, #fff 40%, transparent 70%),
+      radial-gradient(circle 1.5px at 55% 68%, #fff 40%, transparent 70%),
+      radial-gradient(circle 2px at 78% 88%, #fff 40%, transparent 70%),
+      radial-gradient(circle 1.5px at 38% 92%, #fff 40%, transparent 70%);
+    animation: twinkle 2.6s ease-in-out infinite alternate;
+  }
+  @keyframes twinkle {
+    0% { opacity: 0.25; }
+    50% { opacity: 0.9; }
+    100% { opacity: 0.4; }
+  }
+  @keyframes sparkle-pop {
+    0%, 100% { opacity: 0.35; transform: scale(0.7) rotate(0deg); }
+    50% { opacity: 1; transform: scale(1.15) rotate(18deg); }
+  }
+  .wrap {
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ───────── header ───────── */
+  header {
+    padding: 26px 0 0;
+  }
+  .overline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    color: var(--ink-60);
+    text-transform: uppercase;
+  }
+  .overline::before, .overline::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ink-30);
+  }
+  h1 {
+    margin: 10px 0 2px;
+    text-align: center;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: clamp(44px, 13vw, 58px);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+    /* chrome typography */
+    background: linear-gradient(180deg, #3a3f49 0%, #6d7684 30%, #f6f8fb 48%, #2c3038 55%, #555d6a 75%, #23262d 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 1px rgba(255,255,255,0.7)) drop-shadow(0 -1px 0 rgba(0,0,0,0.15));
+    position: relative;
+  }
+  h1 .dot {
+    background: linear-gradient(180deg, #ff8a75, var(--cherry) 45%, var(--cherry-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  h1 .spark {
+    position: absolute;
+    font-size: 0.32em;
+    background: none;
+    -webkit-background-clip: initial;
+    background-clip: initial;
+    color: #fff;
+    text-shadow: 0 0 6px rgba(255,255,255,0.9), 0 1px 2px rgba(29,32,38,0.3);
+    animation: sparkle-pop 2.2s ease-in-out infinite;
+    filter: none;
+  }
+  h1 .spark.s1 { top: 0.05em; right: -0.55em; }
+  h1 .spark.s2 { bottom: 0.1em; left: -0.6em; animation-delay: 0.8s; font-size: 0.24em; }
+  .dateline {
+    text-align: center;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-60);
+    margin-bottom: 18px;
+  }
+
+  /* status summary strip */
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    border: 1.5px solid var(--ink);
+    border-radius: 12px;
+    background: var(--metal-card);
+    box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255,255,255,0.9);
+    overflow: hidden;
+  }
+  .stat {
+    padding: 12px 4px 11px;
+    text-align: center;
+  }
+  .stat + .stat { border-left: 1px solid var(--line); }
+  .stat .num {
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 26px;
+    line-height: 1;
+  }
+  .stat.fresh .num { color: var(--pistachio); }
+  .stat.soon .num { color: var(--mustard); }
+  .stat.over .num { color: var(--cherry); }
+  .stat .lbl {
+    margin-top: 4px;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-60);
+  }
+
+  /* ───────── tabs ───────── */
+  .tabs {
+    display: flex;
+    gap: 26px;
+    justify-content: center;
+    padding: 20px 0 4px;
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    background: linear-gradient(rgba(219,224,231,0.92) 78%, rgba(219,224,231,0));
+  }
+  .tab {
+    position: relative;
+    padding: 6px 2px 9px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink-60);
+    cursor: pointer;
+    user-select: none;
+    letter-spacing: 0.02em;
+    transition: color 0.15s;
+  }
+  .tab::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 2px;
+    height: 6px;
+    background: var(--cherry);
+    border-radius: 3px;
+    transform: scaleX(0);
+    transition: transform 0.18s ease;
+    opacity: 0.9;
+  }
+  .tab.active { color: var(--ink); }
+  .tab.active::after { transform: scaleX(1); }
+
+  /* ───────── list ───────── */
+  #list { padding-top: 10px; }
+  .group-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0 10px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-60);
+  }
+  .group-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--ink-30);
+  }
+  .group-label .cat-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--cobalt);
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--metal-card);
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 var(--ink), inset 0 1px 0 rgba(255,255,255,0.9);
+    transition: transform 0.1s, box-shadow 0.1s;
+    position: relative;
+    overflow: hidden;
+  }
+  /* glint sweep */
+  .item::before {
+    content: "";
+    position: absolute;
+    top: -60%; bottom: -60%;
+    left: -30%;
+    width: 34px;
+    background: linear-gradient(105deg, transparent, rgba(255,255,255,0.85), transparent);
+    transform: rotate(12deg);
+    animation: glint 5.5s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glint {
+    0%, 72% { left: -30%; opacity: 0; }
+    82% { opacity: 1; }
+    100% { left: 115%; opacity: 0; }
+  }
+  .item:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--ink);
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .item-name {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .item-name .qty {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    color: var(--ink-60);
+    font-weight: 400;
+  }
+  .item-meta {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--ink-60);
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* freshness bar */
+  .fresh-bar {
+    margin-top: 8px;
+    height: 4px;
+    border-radius: 2px;
+    background: #d6dbe3;
+    overflow: hidden;
+  }
+  .fresh-bar i {
+    display: block;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--pistachio);
+  }
+  .item.warn .fresh-bar i { background: var(--mustard); }
+  .item.danger .fresh-bar i { background: var(--cherry); }
+
+  /* D-day stamp */
+  .item-dday {
+    flex: none;
+    width: 58px; height: 58px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    border: 2px solid var(--pistachio);
+    color: var(--pistachio);
+    transform: rotate(6deg);
+    font-family: "IBM Plex Mono", monospace;
+    background: radial-gradient(circle at 32% 26%, #ffffff 0%, #eef1f6 45%, #d9dee6 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -2px 4px rgba(29,32,38,0.12), 0 1px 2px rgba(29,32,38,0.15);
+  }
+  .item-dday .d {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+  .item-dday .s {
+    font-size: 8px;
+    letter-spacing: 0.16em;
+    opacity: 0.75;
+  }
+  .item.warn .item-dday { border-color: var(--mustard); color: var(--mustard); }
+  .item.danger .item-dday {
+    border-color: var(--cherry);
+    color: var(--cherry);
+    background:
+      repeating-linear-gradient(-45deg, rgba(207,58,38,0.08) 0 4px, transparent 4px 8px);
+  }
+
+  /* shopping checkbox */
+  .shop-item { cursor: default; }
+  .shop-check {
+    flex: none;
+    width: 30px; height: 30px;
+    border-radius: 9px;
+    border: 2px solid var(--ink);
+    background: var(--card);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(29,32,38,0.55);
+    transition: background 0.12s;
+  }
+  .shop-check.on {
+    background: var(--pistachio);
+    border-color: var(--pistachio);
+  }
+  .shop-check:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+  .shop-done { opacity: 0.55; }
+  .shop-done .item-name { text-decoration: line-through; text-decoration-color: var(--ink-60); }
+
+  .empty {
+    text-align: center;
+    padding: 70px 24px;
+    color: var(--ink-60);
+    font-size: 14px;
+    line-height: 1.9;
+    border: 1.5px dashed var(--ink-30);
+    border-radius: 16px;
+    margin-top: 24px;
+  }
+  .empty .big {
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 22px;
+    color: var(--ink);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  /* ───────── what's-in-there tab (receipt) ───────── */
+  #chatBox { display: none; padding-top: 16px; }
+  #chatBox.show { display: block; }
+  .receipt {
+    background: var(--metal-card);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: 22px 20px 26px;
+    box-shadow: 0 3px 0 var(--ink), inset 0 1px 0 rgba(255,255,255,0.9);
+    position: relative;
+    font-family: "IBM Plex Mono", monospace;
+  }
+  /* receipt zigzag bottom edge */
+  .receipt::after {
+    content: "";
+    position: absolute;
+    left: -1.5px; right: -1.5px; bottom: -9px;
+    height: 9px;
+    background:
+      linear-gradient(-45deg, transparent 6px, var(--card) 0) 0 0 / 12px 100%,
+      linear-gradient(45deg, transparent 6px, var(--card) 0) 6px 0 / 12px 100%;
+    background-repeat: repeat-x;
+    filter: drop-shadow(0 2px 0 var(--ink));
+  }
+  .receipt-head {
+    text-align: center;
+    border-bottom: 1.5px dashed var(--ink-30);
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+  }
+  .receipt-head .t {
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 19px;
+    letter-spacing: 0.06em;
+  }
+  .receipt-head .d {
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    color: var(--ink-60);
+    margin-top: 4px;
+  }
+  #chatSummary {
+    font-size: 12.5px;
+    line-height: 2;
+    white-space: pre-wrap;
+    word-break: keep-all;
+  }
+  .receipt-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1.5px dashed var(--ink-30);
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    color: var(--ink-60);
+  }
+  .copy-btn {
+    margin: 18px auto 0;
+    display: block;
+    background: var(--cobalt);
+    color: #fff;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 2px 0 var(--ink);
+    padding: 11px 26px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .copy-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+
+  /* ───────── add button ───────── */
+  .fab {
+    position: fixed;
+    left: 50%;
+    bottom: calc(22px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: linear-gradient(180deg, #ff7a63 0%, var(--cherry) 40%, var(--cherry-deep) 100%);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    padding: 14px 28px 15px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--ink), 0 10px 24px rgba(29,32,38,0.3), inset 0 1px 0 rgba(255,255,255,0.5);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .fab:active {
+    transform: translateX(-50%) translateY(3px);
+    box-shadow: 0 1px 0 var(--ink), 0 4px 10px rgba(34,26,18,0.2);
+  }
+  .fab .plus {
+    font-family: "Black Han Sans", sans-serif;
+    font-size: 20px;
+    line-height: 0;
+  }
+
+  /* ───────── modal ───────── */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(34,26,18,0.5);
+    backdrop-filter: blur(2px);
+    z-index: 30;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.show { display: flex; }
+  .modal {
+    background: linear-gradient(180deg, #f6f8fb 0%, #e6eaf0 100%);
+    width: 100%;
+    max-width: 520px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    border: 2px solid var(--ink);
+    border-bottom: none;
+    padding: 10px 22px calc(24px + env(safe-area-inset-bottom));
+    animation: rise 0.22s ease;
+  }
+  @keyframes rise {
+    from { transform: translateY(40px); opacity: 0.4; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-grip {
+    width: 44px; height: 5px;
+    border-radius: 3px;
+    background: var(--ink-30);
+    margin: 6px auto 14px;
+  }
+  .modal h2 {
+    margin: 0 0 18px;
+    font-family: "Black Han Sans", sans-serif;
+    font-weight: 400;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal h2::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    background: var(--ink);
+  }
+  .field { margin-bottom: 13px; }
+  .field label {
+    display: block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    color: var(--ink-60);
+    margin-bottom: 5px;
+  }
+  .field input, .field select, .field textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    color: var(--ink);
+    padding: 11px 13px;
+    font-size: 15px;
+    font-family: "Gowun Dodum", sans-serif;
+    box-shadow: 0 2px 0 rgba(34,26,18,0.55);
+    appearance: none;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--cobalt);
+    box-shadow: 0 2px 0 var(--cobalt);
+  }
+  .field textarea { resize: none; height: 54px; }
+  .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* category segment */
+  .seg {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .seg button {
+    padding: 10px 0;
+    border: 1.5px solid var(--ink);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--ink-60);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 2px 0 rgba(34,26,18,0.55);
+  }
+  .seg button.on {
+    background: var(--cobalt);
+    color: #fff;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+  .btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 999px;
+    border: 2px solid var(--ink);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 3px 0 var(--ink);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+  .btn-primary { background: linear-gradient(180deg, #ff7a63, var(--cherry) 45%, var(--cherry-deep)); color: #fff; box-shadow: 0 3px 0 var(--ink), inset 0 1px 0 rgba(255,255,255,0.5); }
+  .btn-secondary { background: var(--metal-card); color: var(--ink-60); }
+  .btn-danger {
+    background: none;
+    color: var(--cherry);
+    border: none;
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 13.5px;
+  }
+  .btn-danger:active { transform: none; }
+
+  a { color: var(--cobalt); }
+  a:hover { color: var(--cherry); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="overline">Personal Fridge Inventory</div>
+    <h1>Fridge<span class="dot">.</span><span class="spark s1">✦</span><span class="spark s2">✦</span></h1>
+    <div class="dateline" id="dateline"></div>
+    <div class="stats">
+      <div class="stat fresh"><div class="num" id="statFresh">0</div><div class="lbl">FRESH</div></div>
+      <div class="stat soon"><div class="num" id="statSoon">0</div><div class="lbl">SOON</div></div>
+      <div class="stat over"><div class="num" id="statOver">0</div><div class="lbl">EXPIRED</div></div>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="list">Inventory</div>
+    <div class="tab" data-tab="shop">Shopping</div>
+    <div class="tab" data-tab="ask">What's in?</div>
+  </div>
+
+  <div id="list"></div>
+
+  <div id="shopBox"></div>
+
+  <div id="chatBox">
+    <div class="receipt">
+      <div class="receipt-head">
+        <div class="t">FRIDGE RECEIPT</div>
+        <div class="d" id="receiptDate"></div>
+      </div>
+      <div id="chatSummary">Loading...</div>
+      <div class="receipt-foot">THANK YOU · EAT FRESH</div>
+    </div>
+    <button class="copy-btn" onclick="copySummary(this)">Copy list</button>
+  </div>
+</div>
+
+<button class="fab" id="fabAdd" onclick="openModal()"><span class="plus">＋</span>Add item</button>
+<button class="fab" id="fabShop" style="display:none" onclick="openShopModal()"><span class="plus">＋</span>Add to list</button>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-grip"></div>
+    <h2 id="modalTitle">Add item</h2>
+    <input type="hidden" id="editId">
+    <div class="field">
+      <label>NAME</label>
+      <input type="text" id="fName" placeholder="e.g. eggs, scallions, pork belly">
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label>QTY</label>
+        <input type="text" id="fQty" placeholder="e.g. 10 pcs, 500g">
+      </div>
+      <div class="field">
+        <label>IN · DATE ADDED</label>
+        <input type="date" id="fAdded">
+      </div>
+    </div>
+    <div class="field">
+      <label>TYPE · STORAGE</label>
+      <select id="fCategory" style="display:none">
+        <option value="fridge">Fridge</option>
+        <option value="freezer">Freezer</option>
+        <option value="pantry">Pantry</option>
+      </select>
+      <div class="seg" id="catSeg">
+        <button type="button" data-v="fridge">Fridge</button>
+        <button type="button" data-v="freezer">Freezer</button>
+        <button type="button" data-v="pantry">Pantry</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>BEST BY</label>
+      <input type="date" id="fExpiry">
+    </div>
+    <div class="field">
+      <label>MEMO (OPTIONAL)</label>
+      <textarea id="fMemo" placeholder="e.g. half left, use with the cheese"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveItem()">Save</button>
+    </div>
+    <div class="modal-actions" id="deleteRow" style="display:none">
+      <button class="btn btn-danger" onclick="deleteItem()">Delete this item</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="shopModalBg">
+  <div class="modal">
+    <div class="modal-grip"></div>
+    <h2 id="shopModalTitle">Add to list</h2>
+    <input type="hidden" id="shopEditId">
+    <div class="field">
+      <label>ITEM</label>
+      <input type="text" id="sName" placeholder="e.g. soy sauce, sugar, noodles">
+    </div>
+    <div class="field">
+      <label>QTY (OPTIONAL)</label>
+      <input type="text" id="sQty" placeholder="e.g. 1 bottle, 2 packs">
+    </div>
+    <div class="field">
+      <label>MEMO (OPTIONAL)</label>
+      <textarea id="sMemo" placeholder="e.g. the low-sodium kind"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeShopModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveShopItem()">Save</button>
+    </div>
+    <div class="modal-actions" id="shopDeleteRow" style="display:none">
+      <button class="btn btn-danger" onclick="deleteShopItem()">Delete this entry</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '/api/items';
+
+function todayStr() {
+  const d = new Date();
+  return d.toISOString().slice(0,10);
+}
+
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const today = new Date();
+  today.setHours(0,0,0,0);
+  const target = new Date(dateStr + 'T00:00:00');
+  const diff = Math.round((target - today) / (1000*60*60*24));
+  return diff;
+}
+
+function statusClass(days) {
+  if (days === null) return 'ok';
+  if (days < 0) return 'danger';
+  if (days <= 2) return 'danger';
+  if (days <= 5) return 'warn';
+  return 'ok';
+}
+
+function ddayLabel(days) {
+  if (days === null) return 'no date set';
+  if (days < 0) return `${Math.abs(days)}d past`;
+  if (days === 0) return 'use today';
+  return `D-${days}`;
+}
+
+function ddayStamp(days) {
+  if (days === null) return {d:'—', s:'NO DATE'};
+  if (days < 0) return {d:`+${Math.abs(days)}`, s:'PAST'};
+  if (days === 0) return {d:'D-0', s:'TODAY'};
+  return {d:`D-${days}`, s:'LEFT'};
+}
+
+let items = [];
+
+async function loadItems() {
+  try {
+    const res = await fetch(API);
+    const data = await res.json();
+    items = data.items || [];
+  } catch (e) {
+    items = [];
+  }
+  items.sort((a,b) => {
+    const da = daysUntil(a.expiryDate);
+    const db = daysUntil(b.expiryDate);
+    if (da === null) return 1;
+    if (db === null) return -1;
+    return da - db;
+  });
+  render();
+}
+
+function freshPct(it) {
+  const total = daysBetween(it.addedDate, it.expiryDate);
+  const left = daysUntil(it.expiryDate);
+  if (total === null || left === null) return 100;
+  if (left < 0) return 0;
+  if (total <= 0) return left > 0 ? 100 : 5;
+  return Math.max(4, Math.min(100, (left / total) * 100));
+}
+
+function daysBetween(a, b) {
+  if (!a || !b) return null;
+  return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00')) / (1000*60*60*24));
+}
+
+const CAT_COLORS = { 'fridge': 'var(--cobalt)', 'freezer': '#5e86c9', 'pantry': 'var(--mustard)' };
+const CAT_ORDER = ['fridge', 'freezer', 'pantry'];
+
+function render() {
+  const list = document.getElementById('list');
+  // stats
+  let f = 0, s = 0, o = 0;
+  items.forEach(it => {
+    const c = statusClass(daysUntil(it.expiryDate));
+    if (c === 'ok') f++;
+    else if (c === 'warn') s++;
+    else o++;
+  });
+  document.getElementById('statFresh').textContent = f;
+  document.getElementById('statSoon').textContent = s;
+  document.getElementById('statOver').textContent = o;
+
+  if (items.length === 0) {
+    list.innerHTML = '<div class="empty"><span class="big">Nothing here yet</span>Use the ＋ Add item button below<br>to add your first item.</div>';
+  } else {
+    let html = '';
+    CAT_ORDER.forEach(cat => {
+      const group = items.filter(it => (it.category || 'fridge') === cat);
+      if (group.length === 0) return;
+      html += `<div class="group-label"><span class="cat-dot" style="background:${CAT_COLORS[cat]}"></span>${cat} · ${group.length}</div>`;
+      html += group.map(it => {
+        const days = daysUntil(it.expiryDate);
+        const cls = statusClass(days);
+        const stamp = ddayStamp(days);
+        const meta = [
+          it.addedDate ? `added ${it.addedDate}` : null,
+          it.expiryDate ? `~${it.expiryDate}` : 'no date set',
+          it.memo ? it.memo : null
+        ].filter(Boolean).join(' · ');
+        return `
+          <div class="item ${cls}" onclick="openModal('${it.id}')">
+            <div class="item-main">
+              <div class="item-name">${escapeHtml(it.name)}<span class="qty">${escapeHtml(it.quantity||'')}</span></div>
+              <div class="item-meta">${escapeHtml(meta)}</div>
+              <div class="fresh-bar"><i style="width:${freshPct(it)}%"></i></div>
+            </div>
+            <div class="item-dday"><span class="d">${stamp.d}</span><span class="s">${stamp.s}</span></div>
+          </div>
+        `;
+      }).join('');
+    });
+    list.innerHTML = html;
+  }
+  renderChatSummary();
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderChatSummary() {
+  const el = document.getElementById('chatSummary');
+  if (items.length === 0) {
+    el.textContent = 'The fridge is empty.';
+    return;
+  }
+  const lines = items.map(it => {
+    const days = daysUntil(it.expiryDate);
+    const dday = ddayLabel(days);
+    return `- ${it.name} (${it.quantity || 'qty n/a'}, ${it.category}, ${dday}${it.memo ? ', ' + it.memo : ''})`;
+  });
+  el.textContent = 'Current fridge inventory:\n' + lines.join('\n');
+}
+
+function copySummary(btn) {
+  const text = document.getElementById('chatSummary').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = orig; }, 1400);
+  });
+}
+
+// date line
+(function() {
+  const d = new Date();
+  const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const str = `${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')} ${days[d.getDay()]}`;
+  document.getElementById('dateline').textContent = str;
+  document.getElementById('receiptDate').textContent = str;
+})();
+
+// tab switching
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    const target = tab.dataset.tab;
+    document.getElementById('list').style.display = target === 'list' ? 'block' : 'none';
+    document.getElementById('shopBox').style.display = target === 'shop' ? 'block' : 'none';
+    document.getElementById('chatBox').classList.toggle('show', target === 'ask');
+    document.getElementById('fabAdd').style.display = target === 'list' ? 'flex' : 'none';
+    document.getElementById('fabShop').style.display = target === 'shop' ? 'flex' : 'none';
+    if (target === 'shop') loadShopping();
+  });
+});
+
+// category segment
+document.querySelectorAll('#catSeg button').forEach(b => {
+  b.addEventListener('click', () => {
+    document.getElementById('fCategory').value = b.dataset.v;
+    syncSeg();
+  });
+});
+function syncSeg() {
+  const v = document.getElementById('fCategory').value;
+  document.querySelectorAll('#catSeg button').forEach(b => {
+    b.classList.toggle('on', b.dataset.v === v);
+  });
+}
+
+// modal
+function openModal(id) {
+  document.getElementById('modalBg').classList.add('show');
+  document.getElementById('editId').value = id || '';
+  document.getElementById('deleteRow').style.display = id ? 'flex' : 'none';
+  if (id) {
+    const it = items.find(i => i.id === id);
+    document.getElementById('modalTitle').textContent = 'Edit item';
+    document.getElementById('fName').value = it.name || '';
+    document.getElementById('fQty').value = it.quantity || '';
+    document.getElementById('fCategory').value = it.category || 'fridge';
+    document.getElementById('fAdded').value = it.addedDate || '';
+    document.getElementById('fExpiry').value = it.expiryDate || '';
+    document.getElementById('fMemo').value = it.memo || '';
+  } else {
+    document.getElementById('modalTitle').textContent = 'Add item';
+    document.getElementById('fName').value = '';
+    document.getElementById('fQty').value = '';
+    document.getElementById('fCategory').value = 'fridge';
+    document.getElementById('fAdded').value = todayStr();
+    document.getElementById('fExpiry').value = '';
+    document.getElementById('fMemo').value = '';
+  }
+  syncSeg();
+}
+
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('show');
+}
+
+document.getElementById('modalBg').addEventListener('click', (e) => {
+  if (e.target.id === 'modalBg') closeModal();
+});
+
+async function saveItem() {
+  const id = document.getElementById('editId').value;
+  const body = {
+    name: document.getElementById('fName').value.trim(),
+    quantity: document.getElementById('fQty').value.trim(),
+    category: document.getElementById('fCategory').value,
+    addedDate: document.getElementById('fAdded').value,
+    expiryDate: document.getElementById('fExpiry').value,
+    memo: document.getElementById('fMemo').value.trim(),
+  };
+  if (!body.name) {
+    alert('Please enter a name');
+    return;
+  }
+  if (id) {
+    await fetch(`${API}/${id}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+  } else {
+    await fetch(API, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+  }
+  closeModal();
+  loadItems();
+}
+
+async function deleteItem() {
+  const id = document.getElementById('editId').value;
+  if (!id) return;
+  if (!confirm('Delete this item?')) return;
+  await fetch(`${API}/${id}`, { method: 'DELETE' });
+  closeModal();
+  loadItems();
+}
+
+// ───────── shopping list ─────────
+const SHOP_API = '/api/shopping';
+let shopping = [];
+
+async function loadShopping() {
+  try {
+    const res = await fetch(SHOP_API);
+    const data = await res.json();
+    shopping = data.shopping || [];
+  } catch (e) {
+    shopping = [];
+  }
+  shopping.sort((a,b) => (a.done === b.done) ? 0 : (a.done ? 1 : -1));
+  renderShopping();
+}
+
+function renderShopping() {
+  const box = document.getElementById('shopBox');
+  if (shopping.length === 0) {
+    box.innerHTML = '<div class="empty"><span class="big">Nothing to buy</span>Use the ＋ Add to list button below<br>to jot down what you need.</div>';
+    return;
+  }
+  const todo = shopping.filter(s => !s.done);
+  const done = shopping.filter(s => s.done);
+  let html = '';
+  if (todo.length) {
+    html += `<div class="group-label"><span class="cat-dot" style="background:var(--cherry)"></span>TO BUY · ${todo.length}</div>`;
+    html += todo.map(shopRow).join('');
+  }
+  if (done.length) {
+    html += `<div class="group-label"><span class="cat-dot" style="background:var(--pistachio)"></span>IN CART · ${done.length}</div>`;
+    html += done.map(shopRow).join('');
+  }
+  box.innerHTML = html;
+}
+
+function shopRow(s) {
+  const meta = [s.quantity || null, s.memo || null].filter(Boolean).join(' · ');
+  return `
+    <div class="item shop-item ${s.done ? 'shop-done' : ''}">
+      <div class="shop-check ${s.done ? 'on' : ''}" onclick="toggleShop('${s.id}', event)">${s.done ? '✓' : ''}</div>
+      <div class="item-main" onclick="openShopModal('${s.id}')">
+        <div class="item-name">${escapeHtml(s.name)}${s.quantity ? `<span class="qty">${escapeHtml(s.quantity)}</span>` : ''}</div>
+        ${meta && !s.quantity && s.memo ? `<div class="item-meta">${escapeHtml(s.memo)}</div>` : (s.memo ? `<div class="item-meta">${escapeHtml(s.memo)}</div>` : '')}
+      </div>
+    </div>
+  `;
+}
+
+async function toggleShop(id, ev) {
+  if (ev) ev.stopPropagation();
+  const s = shopping.find(x => x.id === id);
+  if (!s) return;
+  await fetch(`${SHOP_API}/${id}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ done: !s.done })
+  });
+  loadShopping();
+}
+
+function openShopModal(id) {
+  document.getElementById('shopModalBg').classList.add('show');
+  document.getElementById('shopEditId').value = id || '';
+  document.getElementById('shopDeleteRow').style.display = id ? 'flex' : 'none';
+  if (id) {
+    const s = shopping.find(x => x.id === id);
+    document.getElementById('shopModalTitle').textContent = 'Edit entry';
+    document.getElementById('sName').value = s.name || '';
+    document.getElementById('sQty').value = s.quantity || '';
+    document.getElementById('sMemo').value = s.memo || '';
+  } else {
+    document.getElementById('shopModalTitle').textContent = 'Add to list';
+    document.getElementById('sName').value = '';
+    document.getElementById('sQty').value = '';
+    document.getElementById('sMemo').value = '';
+  }
+}
+
+function closeShopModal() {
+  document.getElementById('shopModalBg').classList.remove('show');
+}
+
+document.getElementById('shopModalBg').addEventListener('click', (e) => {
+  if (e.target.id === 'shopModalBg') closeShopModal();
+});
+
+async function saveShopItem() {
+  const id = document.getElementById('shopEditId').value;
+  const body = {
+    name: document.getElementById('sName').value.trim(),
+    quantity: document.getElementById('sQty').value.trim(),
+    memo: document.getElementById('sMemo').value.trim(),
+  };
+  if (!body.name) { alert('Please enter an item'); return; }
+  if (id) {
+    await fetch(`${SHOP_API}/${id}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+  } else {
+    await fetch(SHOP_API, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+  }
+  closeShopModal();
+  loadShopping();
+}
+
+async function deleteShopItem() {
+  const id = document.getElementById('shopEditId').value;
+  if (!id) return;
+  if (!confirm('Delete this entry?')) return;
+  await fetch(`${SHOP_API}/${id}`, { method: 'DELETE' });
+  closeShopModal();
+  loadShopping();
+}
+
+loadItems();
+</script>
+</body>
+</html>
